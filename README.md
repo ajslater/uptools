@@ -5,8 +5,8 @@ All scripts are macOS & homebrew specific.
 ## brewup
 Update, upgrade and cleanup homebrew packages.
 
-## rustup
-Update rust cargo
+## cargoup
+Update the crates installed with `cargo install`. Named for cargo rather than rust because `rustup` is the rust toolchain installer; this script was called `rustup` before, and `install` removes that old copy.
 
 ## pipup
 Update python3 packages
@@ -28,7 +28,7 @@ Updates perl packages with cpanminus and cpan-outdated
 
 ## upall
 Update homebrew, rust, python, bun, ruby, lua and perl at once.
-Runs brewup, rustup, pipup, nodeup, gemup, luaup and perlup.
+Runs brewup, cargoup, pipup, nodeup, gemup, luaup and perlup.
 
 ## Pruning leaves
 The update scripts only ever add packages. Each package manager has a `*prune` script that lists its leaves, the installed packages nothing else depends on, and asks about each one: keep (the default), remove, skip, or show details. Kept names are remembered in `$XDG_CONFIG_HOME/uptools/<group>.keep` and never asked about or removed again; skipped ones are asked about next time. The chosen packages are removed, and the leaves that reveals are removed too when the package manager knows they were only ever installed as dependencies, or asked about otherwise.

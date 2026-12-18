@@ -1,5 +1,8 @@
 #!/usr/bin/env bash
-# update rust cargo
+# update the crates installed with `cargo install`
+#
+# Named for cargo rather than rust like the other updaters, because `rustup`
+# is the rust toolchain installer.
 set -euo pipefail
 
 # shellcheck source=src/uptitle

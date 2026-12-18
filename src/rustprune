@@ -5,7 +5,7 @@
 # binaries and installs only what it is told, so each was asked for by name
 # and removing one never reveals another. `cargo install --list` prints a
 # `name vX.Y.Z:` line per crate above its indented binaries; the version is
-# the summary and the whole block the info. rustup runs cargo-update.
+# the summary and the whole block the info. cargoup runs cargo-update.
 #
 # usage: rustprune [-n] [-a|-y] [-p]    see prunelib for the flags
 set -euo pipefail
