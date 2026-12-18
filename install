@@ -38,8 +38,18 @@ fi
 
 # this repo's custom scripts
 DEST_DIR=/usr/local/bin
+# /usr/local/bin belongs to root wherever homebrew lives elsewhere (/opt/homebrew
+# on apple silicon) and may not exist at all, so when this user can't create or
+# write to it the scripts are installed with sudo, which asks for a password.
+if mkdir -p "$DEST_DIR" 2>/dev/null && [ -w "$DEST_DIR" ]; then
+  as_owner() { "$@"; }
+else
+  echo "$DEST_DIR is not writable by $(id -un), installing with sudo"
+  as_owner() { sudo "$@"; }
+  as_owner mkdir -p "$DEST_DIR"
+fi
 for script in "$SRC_DIR"/*; do
   dest="$DEST_DIR/${script##*/}"
-  rm -f "$dest"
-  "${install_cmd[@]}" "$script" "$dest"
+  as_owner rm -f "$dest"
+  as_owner "${install_cmd[@]}" "$script" "$dest"
 done
