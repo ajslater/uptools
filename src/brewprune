@@ -90,7 +90,7 @@ PRUNE_WHAT="homebrew formulae"
 PRUNE_KEEP=brew
 # What install installs and the update scripts run on. python3 is an alias,
 # so resolve every name through its opt path.
-prefixes=$(brew --prefix rust python3 node bun ruby rbenv luarocks perl cpanminus)
+prefixes=$(brew --prefix bash rust python3 node bun ruby luarocks perl cpanminus go)
 mapfile -t ALWAYS_KEEP <<<"$prefixes"
 ALWAYS_KEEP=("${ALWAYS_KEEP[@]##*/}")
 pinned=$(brew list --pinned)
