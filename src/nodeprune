@@ -35,8 +35,10 @@ ALWAYS_KEEP=(npm corepack)
 prune_main "$@"
 
 # bun: the project's package.json names the globals, node_modules has what
-# is installed for them
-BUN_GLOBAL="$HOME/.bun/install/global"
+# is installed for them. BUN_INSTALL is pinned as in nodeup, so that this
+# lists and `bun remove -g` edits the set nodeup updates.
+export BUN_INSTALL="${BUN_INSTALL:-$HOME/.bun}"
+BUN_GLOBAL="$BUN_INSTALL/install/global"
 leaves() {
   node -e '
     const root = process.argv[1]

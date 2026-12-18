@@ -19,8 +19,10 @@ command -v cargo-install-update >/dev/null || cargo install cargo-update
 
 # python
 VENV_DIR="$HOME"/.venv
-if [ -d "$VENV_DIR" ]; then
-  # --upgrade only relinks an existing venv; a new one needs full creation.
+# --upgrade only relinks an existing venv; a new one needs full creation, and
+# so does a directory that is there but is not a venv yet, which --upgrade
+# would leave without its activate scripts.
+if [ -f "$VENV_DIR/pyvenv.cfg" ]; then
   python3 -m venv --upgrade --upgrade-deps "$VENV_DIR"
 else
   python3 -m venv --upgrade-deps "$VENV_DIR"
@@ -28,7 +30,16 @@ fi
 "$VENV_DIR"/bin/pip install -U pip-review
 
 # node
-# n/a
+# bun keeps its global packages as the dependencies of one project,
+# $BUN_INSTALL/install/global: package.json, bun.lock and node_modules, with
+# their commands linked into $BUN_INSTALL/bin. bun only writes that project on
+# the first `bun add -g`, and until then `bun update -g` fails for want of a
+# package.json, and nodeup and upall with it. So start it empty, the way bun
+# leaves it when the last global is removed. BUN_INSTALL is pinned as in nodeup.
+export BUN_INSTALL="${BUN_INSTALL:-$HOME/.bun}"
+BUN_GLOBAL="$BUN_INSTALL/install/global"
+mkdir -p "$BUN_GLOBAL"
+[ -s "$BUN_GLOBAL/package.json" ] || echo '{}' >"$BUN_GLOBAL/package.json"
 
 # ruby
 # n/a

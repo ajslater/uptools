@@ -63,7 +63,16 @@ Binaries in `$GOBIN`.
 Runs every pruner, language package managers first and homebrew last. `pruneall -p` then `upall` is the yearly audit.
 
 ## install
-Install homebrew versions of rust, python, node, bun, ruby, lua and perl as well as tools for updating rust, python and perl. Copy or symlink the updater and pruner scripts, which live in `src/`, to /usr/local/bin/, using sudo (which asks for your password) when that directory is missing or not writable by you.
+Install homebrew versions of rust, python, node, bun, ruby, lua and perl as well as tools for updating rust, python and perl.
+
+Sets up the two environments the scripts update when they are missing, and leaves them alone otherwise:
+
+- python: a venv at `~/.venv`, with its commands in `~/.venv/bin`.
+- bun: its global project at `~/.bun/install/global` (`$BUN_INSTALL/install/global`), which holds the `package.json`, `bun.lock` and `node_modules` of everything added with `bun add -g`, with their commands linked into `~/.bun/bin`. Not a `package.json` in `~` itself, which every directory below it without one of its own would take for its project.
+
+Neither is put on `PATH`: add `~/.venv/bin` and `~/.bun/bin` in your shell's startup files.
+
+Copy or symlink the updater and pruner scripts, which live in `src/`, to /usr/local/bin/, using sudo (which asks for your password) when that directory is missing or not writable by you.
 Optionally installs symlinks to this cloned directory's `src/` with -l parameter
 
 ```sh
