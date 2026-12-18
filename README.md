@@ -53,8 +53,8 @@ Lua rocks, those of a previous lua included: they are listed as `name@X.Y` so th
 ## perlprune
 CPAN distributions installed with cpanminus, graphed from the metadata it writes. Upgraded copies of core modules are left alone.
 
-## rustprune
-Crates installed with `cargo install`.
+## cargoprune
+Crates installed with `cargo install`. Called `rustprune` before it was renamed to match cargoup; `install` removes that old copy, and the kept names in `cargo.keep` carry over.
 
 ## goprune
 Binaries in `$GOBIN`.

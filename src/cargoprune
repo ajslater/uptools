@@ -7,7 +7,7 @@
 # `name vX.Y.Z:` line per crate above its indented binaries; the version is
 # the summary and the whole block the info. cargoup runs cargo-update.
 #
-# usage: rustprune [-n] [-a|-y] [-p]    see prunelib for the flags
+# usage: cargoprune [-n] [-a|-y] [-p]    see prunelib for the flags
 set -euo pipefail
 
 # shellcheck source=src/prunelib
