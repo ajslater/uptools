@@ -9,7 +9,7 @@ run_nice() {
 }
 
 run_nice brewup
-run_nice rustup
+run_nice cargoup
 run_nice pipup
 run_nice nodeup
 run_nice gemup

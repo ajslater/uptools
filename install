@@ -48,6 +48,29 @@ else
   as_owner() { sudo "$@"; }
   as_owner mkdir -p "$DEST_DIR"
 fi
+
+# rustup was renamed cargoup, because the rust toolchain installer is also
+# called rustup and whichever came first on PATH hid the other, and rustprune
+# was renamed cargoprune to match. Remove what an earlier install left behind
+# under an old name, but only this repo's script: never a real rustup.
+remove_renamed() { # remove_renamed <old name> <text only our script has>
+  local old="$DEST_DIR/$1"
+  if [ -L "$old" ] && [ ! -e "$old" ]; then
+    # A link (install -l) whose target the rename took away. It is ours when
+    # it points into this clone: src/, or the repo root the scripts once
+    # lived in.
+    case "$(readlink "$old")" in
+    "$SRC_DIR/$1" | "${SRC_DIR%/src}/$1") as_owner rm -f "$old" ;;
+    esac
+  elif [ -f "$old" ] && [ "$(head -c 2 "$old")" = '#!' ] &&
+    grep -q -- "$2" "$old"; then
+    # A copy, or a link to another clone's script. A real rustup is a binary.
+    as_owner rm -f "$old"
+  fi
+}
+remove_renamed rustup 'cargo install-update'
+remove_renamed rustprune 'PRUNE_KEEP=cargo'
+
 for script in "$SRC_DIR"/*; do
   dest="$DEST_DIR/${script##*/}"
   as_owner rm -f "$dest"

@@ -6,6 +6,6 @@
 # Flags are passed through: `pruneall -p` re-examines every name kept before.
 set -euo pipefail
 
-for pruner in pipprune nodeprune gemprune luaprune perlprune rustprune goprune brewprune; do
+for pruner in pipprune nodeprune gemprune luaprune perlprune cargoprune goprune brewprune; do
   "$pruner" "$@"
 done
