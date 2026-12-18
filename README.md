@@ -12,7 +12,7 @@ Update the crates installed with `cargo install`. Named for cargo rather than ru
 Update python3 packages
 
 ## nodeup
-Update bun's global node packages. Lists any installed with npm instead, which bun never sees.
+Update bun's global node packages. npm, which comes with node, is not used: packages are added, updated and removed with bun.
 
 ## gemup
 Updates rubygems and the gems installed on top of homebrew's ruby. The gems that ship with ruby are left to homebrew.
@@ -42,7 +42,7 @@ Casks, then formulae. Uses `brew leaves`, `brew autoremove` for the dependencies
 Packages in `~/.venv`. Builds the dependency graph itself so that packages wanted by an installed extra count as needed, and uses pip's record of which packages were asked for to decide which revealed leaves go without asking.
 
 ## nodeprune
-npm's global packages, then bun's if there are any.
+bun's global packages.
 
 ## gemprune
 Gems installed on top of homebrew's ruby. The gems that ship with ruby and rubygems-update are left alone.
@@ -63,14 +63,17 @@ Binaries in `$GOBIN`.
 Runs every pruner, language package managers first and homebrew last. `pruneall -p` then `upall` is the yearly audit.
 
 ## install
-Install homebrew versions of rust, python, node, bun, ruby, lua and perl as well as tools for updating rust, python and perl.
+Install homebrew versions of bash, rust, python, node, bun, ruby, lua, perl and go as well as tools for updating rust, python and perl. bash because the scripts need version 4 or later and macOS ships 3.2: they run with the first `bash` on `PATH`, so homebrew's has to come before `/bin` there.
 
-Sets up the two environments the scripts update when they are missing, and leaves them alone otherwise:
+node is installed only as a runtime: a command added with `bun add -g` whose script starts `#!/usr/bin/env node`, as most do, needs a `node` on `PATH` to run. The scripts never use npm, and run their own JavaScript with bun.
+
+Sets up the three userland environments the scripts work on when they are missing, and leaves them alone otherwise:
 
 - python: a venv at `~/.venv`, with its commands in `~/.venv/bin`.
 - bun: its global project at `~/.bun/install/global` (`$BUN_INSTALL/install/global`), which holds the `package.json`, `bun.lock` and `node_modules` of everything added with `bun add -g`, with their commands linked into `~/.bun/bin`. Not a `package.json` in `~` itself, which every directory below it without one of its own would take for its project.
+- go: `~/go/bin` (`$GOBIN`, or `$GOPATH/bin` when that is not set), where `go install` puts its binaries.
 
-Neither is put on `PATH`: add `~/.venv/bin` and `~/.bun/bin` in your shell's startup files.
+None is put on `PATH`: add `~/.venv/bin`, `~/.bun/bin` and `~/go/bin` in your shell's startup files.
 
 Copy or symlink the updater and pruner scripts, which live in `src/`, to /usr/local/bin/, using sudo (which asks for your password) when that directory is missing or not writable by you.
 Optionally installs symlinks to this cloned directory's `src/` with -l parameter

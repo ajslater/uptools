@@ -12,7 +12,12 @@ SRC_DIR="$(cd "$(dirname "$0")" && pwd)/src"
 
 # basics
 sudo xcode-select -s /Library/Developer/CommandLineTools
-brew install rust python3 node bun ruby rbenv luarocks perl cpanm
+# bash because the scripts need 4 or later (associative arrays, mapfile) and
+# macOS ships 3.2. node only as the runtime for the commands of bun's global
+# packages, whose scripts mostly start `#!/usr/bin/env node`: packages are
+# managed with bun, never npm. brew leaves a formula that is installed and
+# current alone.
+brew install bash rust python3 node bun ruby luarocks perl cpanm go
 
 # rust
 command -v cargo-install-update >/dev/null || cargo install cargo-update
@@ -29,7 +34,7 @@ else
 fi
 "$VENV_DIR"/bin/pip install -U pip-review
 
-# node
+# bun
 # bun keeps its global packages as the dependencies of one project,
 # $BUN_INSTALL/install/global: package.json, bun.lock and node_modules, with
 # their commands linked into $BUN_INSTALL/bin. bun only writes that project on
@@ -46,6 +51,14 @@ mkdir -p "$BUN_GLOBAL"
 
 # perl
 "$(brew --prefix perl)/bin/perl" "$(command -v cpanm)" App::cpanoutdated
+
+# go
+# `go install` puts its binaries in GOBIN, which is $GOPATH/bin (~/go/bin)
+# unless it is set, and that directory is all there is to go's environment:
+# goprune reads it the same way. go only makes it on the first install.
+GO_BIN="$(go env GOBIN)"
+[ -n "$GO_BIN" ] || GO_BIN="$(go env GOPATH)/bin"
+mkdir -p "$GO_BIN"
 
 # this repo's custom scripts
 DEST_DIR=/usr/local/bin
