@@ -57,7 +57,7 @@ mkdir -p "$BUN_GLOBAL"
 # unless it is set, and that directory is all there is to go's environment:
 # goprune reads it the same way. go only makes it on the first install.
 GO_BIN="$(go env GOBIN)"
-[ -n "$GO_BIN" ] || GO_BIN="$(go env GOPATH)/bin"
+[ "$GO_BIN" != "" ] || GO_BIN="$(go env GOPATH)/bin"
 mkdir -p "$GO_BIN"
 
 # this repo's custom scripts
