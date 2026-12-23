@@ -22,8 +22,21 @@ if [[ ! -x ${CPAN_OUTDATED[1]} ]]; then
   "${CPANM[@]}" App::cpanoutdated
 fi
 
+# Per-machine settings sit beside the pruners' keep files, in a bash file that
+# is sourced when it exists:
+#   EXCLUDE_CORE=1  only update the modules installed on top of perl. Those
+#                   that ship with it are left to homebrew, which upgrades
+#                   them with perl. For a machine where their newer releases
+#                   cannot be fetched or built.
+EXCLUDE_CORE=0
+CONFIG="${XDG_CONFIG_HOME:-$HOME/.config}/uptools/perlup.conf"
+# shellcheck source=/dev/null
+[[ -r $CONFIG ]] && source "$CONFIG"
+
 # Fetch the CPAN index once. -p prints package names, which cpanm accepts.
-OUTDATED="$("${CPAN_OUTDATED[@]}" -p)"
+OUTDATED_OPTS=(-p)
+[[ $EXCLUDE_CORE == 1 ]] && OUTDATED_OPTS+=(--exclude-core)
+OUTDATED="$("${CPAN_OUTDATED[@]}" "${OUTDATED_OPTS[@]}")"
 
 # If DB_File is among the outdated packages, export paths to berkeley-db so
 # the XS build can find the headers and library.
@@ -33,6 +46,11 @@ if grep -qx DB_File <<<"$OUTDATED"; then
   export LIBRARY_PATH="${LIBRARY_PATH:+$LIBRARY_PATH:}${BERKELEY_PREFIX}/lib"
   export CPATH="${CPATH:+$CPATH:}${BERKELEY_PREFIX}/include"
 fi
+
+# Tests that reach for the network judge the network, not the module: behind a
+# filtering proxy that answers every TCP connect, Net::Ping "reaches" hosts it
+# expects to be down and fails. Test suites skip those tests when this is set.
+export NO_NETWORK_TESTING=1
 
 # cpan -u
 "${CPANM[@]}" <<<"$OUTDATED"

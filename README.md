@@ -24,7 +24,7 @@ Removes copies of the gems that ship with ruby that an old `gem update` installe
 Updates lua rocks. Rocks installed for a previous lua are installed for the current one first.
 
 ## perlup
-Updates perl packages with cpanminus and cpan-outdated
+Updates perl packages with cpanminus and cpan-outdated. That includes the modules that ship with perl, when CPAN has a newer release of one. To leave those to homebrew on a machine where they cannot be fetched or built, put `EXCLUDE_CORE=1` in `$XDG_CONFIG_HOME/uptools/perlup.conf`.
 
 ## upall
 Update homebrew, rust, python, bun, ruby, lua and perl at once.
