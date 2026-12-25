@@ -6,6 +6,27 @@ set -euo pipefail
 source "$(dirname "$0")/uptitle"
 
 title ruby
+
+# Homebrew's ruby is keg-only, so it is on PATH only where a shell profile puts
+# it. Without one, as under launchd, ruby and gem are the ones macOS ships,
+# whose gem directory only root can write.
+BREW_RUBY_PREFIX="$(brew --prefix ruby)"
+export PATH="$BREW_RUBY_PREFIX/bin:$PATH"
+
+# RubyGems keeps a one line stub in each gem dir's plugins/ that loads a gem's
+# plugin. When the gem goes away without `gem uninstall`, as when homebrew
+# upgrades ruby, the stub stays behind and every gem command complains "Error
+# loading RubyGems plugin". Remove the stubs whose target is gone. This is run
+# with ruby, which unlike gem does not load the plugins.
+ruby -rfileutils -e '
+  Dir[*Gem.path.map { |d| File.join(d, "plugins", "{,*/}*_plugin.rb") }].each do |stub|
+    target = File.read(stub)[/\Arequire_relative .(.+).$/, 1]
+    next if target.nil? || File.exist?(File.expand_path(target, File.dirname(File.realpath(stub))))
+    puts "Removing stale plugin #{stub}"
+    FileUtils.rm_f(stub)
+  end
+'
+
 # grep -v exits 1 when it filters out every line, which pipefail would report
 # as a failure, so only gem's own exit status may fail the pipeline.
 gem update --system | { grep -v "Latest version already installed. Done." || true; }

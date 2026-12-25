@@ -15,7 +15,7 @@ Update python3 packages
 Update bun's global node packages. npm, which comes with node, is not used: packages are added, updated and removed with bun.
 
 ## gemup
-Updates rubygems and the gems installed on top of homebrew's ruby. The gems that ship with ruby are left to homebrew.
+Updates rubygems and the gems installed on top of homebrew's ruby. The gems that ship with ruby are left to homebrew. Plugin stubs left behind by gems that are gone, which make every gem command print "Error loading RubyGems plugin", are removed first.
 
 ## gemdedup
 Removes copies of the gems that ship with ruby that an old `gem update` installed beside them, plus leftovers of failed installs and extensions built for a previous macOS. Run by hand, `-n` only lists.
